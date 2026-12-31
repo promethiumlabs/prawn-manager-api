@@ -167,6 +167,7 @@ export class FarmerService {
     const farmer = await prisma.farmer.findFirst({
       where: {
         id: farmerId,
+        tenantId,
         deletedAt: null,
       },
       include: {
@@ -186,11 +187,6 @@ export class FarmerService {
 
     if (!farmer || farmer.user.deletedAt !== null) {
       throw { statusCode: 404, message: "Farmer not found", code: "NOT_FOUND" };
-    }
-
-    // Tenant check
-    if (actor.role !== Role.SUPER_ADMIN && farmer.tenantId !== tenantId) {
-      throw { statusCode: 403, message: "Access denied to farmer from another tenant", code: "FORBIDDEN" };
     }
 
     // Farmer user access check: FARM_USER cannot access another farmer's details

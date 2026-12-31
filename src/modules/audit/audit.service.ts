@@ -5,7 +5,7 @@ import type { AuthenticatedUser } from "../auth/auth.types.js";
 export interface CreateAuditLogParams {
   tenantId: string;
   actor: AuthenticatedUser;
-  entity: "Tenant" | "Farmer" | "Farm" | "Pond" | "FarmerSelection" | "Configuration" | "ConfigurationAssignment" | "Product" | "StockMovement" | "FeedRecord" | "TrayRecord" | "SamplingRecord";
+  entity: "Tenant" | "Farmer" | "Farm" | "Pond" | "FarmerSelection" | "Configuration" | "ConfigurationAssignment" | "Product" | "StockMovement" | "FeedRecord" | "TrayRecord" | "SamplingRecord" | "Expense" | "ExpenseCategory";
   entityId: string;
   action: AuditAction;
   before?: unknown;

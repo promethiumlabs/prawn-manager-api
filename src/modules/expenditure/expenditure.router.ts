@@ -1,0 +1,20 @@
+import { Router } from "express";
+import { Role } from "@prisma/client";
+import { authenticate } from "../../middlewares/auth.middleware.js";
+import { requireRole } from "../../middlewares/role.middleware.js";
+import { expenditureController as controller } from "./expenditure.controller.js";
+
+export const expenditureRouter = Router();
+expenditureRouter.use(authenticate, requireRole(Role.MASTER));
+expenditureRouter.get("/expenses", controller.list);
+expenditureRouter.post("/expenses", controller.create);
+expenditureRouter.get("/expenses/:id", controller.get);
+expenditureRouter.patch("/expenses/:id", controller.update);
+expenditureRouter.delete("/expenses/:id", controller.delete);
+expenditureRouter.get("/categories", controller.categories);
+expenditureRouter.post("/categories", controller.createCategory);
+expenditureRouter.patch("/categories/:id", controller.updateCategory);
+expenditureRouter.get("/summary", controller.summary);
+expenditureRouter.get("/analytics", controller.analytics);
+expenditureRouter.get("/suggestions", controller.suggestions);
+expenditureRouter.get("/export", controller.export);

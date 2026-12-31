@@ -60,10 +60,13 @@ export class ContextService {
         }
         effectiveTenantId = requestedTenantId;
       } else if (requestedFarmerId) {
-        const farmerLookup = await prisma.farmer.findUnique({
-          where: { id: requestedFarmerId },
+        const farmerLookup = await prisma.farmer.findFirst({
+          where: {
+            id: requestedFarmerId, deletedAt: null,
+            tenantId: { not: PLATFORM_TENANT_ID }, tenant: { active: true },
+          },
         });
-        if (!farmerLookup || farmerLookup.tenantId === PLATFORM_TENANT_ID) {
+        if (!farmerLookup) {
           const error = new Error("Farmer not found in an active customer tenant");
           (error as any).statusCode = 404;
           throw error;
@@ -248,10 +251,13 @@ export class ContextService {
         }
         effectiveTenantId = input.tenantId;
       } else {
-        const farmerLookup = await prisma.farmer.findUnique({
-          where: { id: input.farmerId },
+        const farmerLookup = await prisma.farmer.findFirst({
+          where: {
+            id: input.farmerId, deletedAt: null,
+            tenantId: { not: PLATFORM_TENANT_ID }, tenant: { active: true },
+          },
         });
-        if (!farmerLookup || farmerLookup.tenantId === PLATFORM_TENANT_ID) {
+        if (!farmerLookup) {
           const error = new Error("Farmer not found in a valid customer tenant");
           (error as any).statusCode = 404;
           throw error;

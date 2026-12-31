@@ -113,6 +113,8 @@ npx vitest run tests/panchang.test.ts tests/env-config.test.ts
 
 ## Documentation
 
+- [Expenditure Tracker](./docs/EXPENDITURE.md)
+
 - [Deployment Guide](./docs/DEPLOYMENT.md)
 - [Environment Variables](./docs/ENVIRONMENT_VARIABLES.md)
 - [Database Migrations](./docs/DATABASE_MIGRATIONS.md)

@@ -380,8 +380,11 @@ export class ConfigurationService {
    */
   async listAssignments(
     configId: string,
-    tenantId: string
+    tenantId: string,
+    actor: AuthenticatedUser
   ): Promise<ConfigurationAssignmentDTO[]> {
+    const farmerId = actor.role === "FARM_USER" ? actor.farmerId : undefined;
+    if (actor.role === "FARM_USER" && !farmerId) throw { statusCode: 403, message: "Farmer profile required" };
     const config = await prisma.configuration.findFirst({
       where: { id: configId, tenantId },
     });
@@ -396,6 +399,7 @@ export class ConfigurationService {
       where: {
         configurationId: configId,
         tenantId,
+        ...(farmerId && { OR: [{ farmerId }, { pond: { farmerId } }] }),
       },
     });
   }

@@ -16,6 +16,7 @@ import { trayRouter } from "./modules/tray/tray.router.js";
 import { samplingRouter } from "./modules/sampling/sampling.router.js";
 import { tenantRouter } from "./modules/tenants/tenant.router.js";
 import { panchangRouter } from "./modules/panchang/panchang.router.js";
+import { expenditureRouter } from "./modules/expenditure/expenditure.router.js";
 import { testRouter } from "./modules/test/test.router.js";
 
 export function createApp(): Express {
@@ -75,6 +76,7 @@ export function createApp(): Express {
   app.use("/api/v1/tray", trayRouter);
   app.use("/api/v1/sampling", samplingRouter);
   app.use("/api/v1/panchang", panchangRouter);
+  app.use("/api/v1/expenditure", expenditureRouter);
 
   // Minimal test routes for authorization & tenant context (non-production only)
   if (env.NODE_ENV !== "production") {
@@ -112,7 +114,9 @@ export function createApp(): Express {
 
     const message = isZodError
       ? (err as any).issues?.map((i: any) => i.message).join(", ") || "Validation error"
-      : (err as any)?.message || (env.NODE_ENV === "production" ? "An unexpected error occurred" : String(err));
+      : statusCode >= 500 && env.NODE_ENV === "production"
+        ? "An unexpected error occurred"
+        : (err as any)?.message || String(err);
 
     res.status(statusCode).json({
       error: errorName,

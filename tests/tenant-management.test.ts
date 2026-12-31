@@ -67,6 +67,12 @@ describe("Tenant & Master Management API (/api/v1/tenants)", () => {
     expect(loginRes.status).toBe(200);
     expect(loginRes.body.user.role).toBe("MASTER");
     expect(loginRes.body.user.tenantId).toBe(createdTenantId);
+    const { body } = await request(app)
+      .get("/api/v1/expenditure/categories")
+      .set("Authorization", `Bearer ${loginRes.body.accessToken}`)
+      .expect(200);
+    expect(body.data).toHaveLength(5);
+    expect(body.data.every((category: { systemKey: string }) => Boolean(category.systemKey))).toBe(true);
   });
 
   it("allows SUPER_ADMIN to list and deactivate/reactivate the tenant", async () => {

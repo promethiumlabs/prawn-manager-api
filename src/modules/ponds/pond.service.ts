@@ -181,16 +181,13 @@ export class PondService {
     const pond = await prisma.pond.findFirst({
       where: {
         id: pondId,
+        tenantId,
         deletedAt: null,
       },
     });
 
     if (!pond) {
       throw { statusCode: 404, message: "Pond not found", code: "NOT_FOUND" };
-    }
-
-    if (actor.role !== Role.SUPER_ADMIN && pond.tenantId !== tenantId) {
-      throw { statusCode: 403, message: "Access denied to pond in another tenant", code: "FORBIDDEN" };
     }
 
     if (actor.role === Role.FARM_USER && pond.farmerId !== actor.farmerId) {

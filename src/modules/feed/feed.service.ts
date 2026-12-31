@@ -1,4 +1,5 @@
 import { AuditAction, Prisma, ConfigType, Role } from "@prisma/client";
+import { z } from "zod";
 import { prisma } from "../../database/prisma.js";
 import { recordAudit } from "../audit/audit.service.js";
 import type { AuthenticatedUser } from "../auth/auth.types.js";
@@ -128,6 +129,21 @@ export class FeedService {
           feedCode: true,
         },
       });
+
+      // Retain unchanged legacy values while validating every newly linked application.
+      const previousApplications = Array.isArray(existing?.applications) ? existing.applications : [];
+      const addedApplications = [...new Set(input.applications?.filter((id) => !previousApplications.includes(id)))];
+      if (addedApplications.length) {
+        const forbidden = { statusCode: 400, message: "An application is unavailable for this pond" };
+        if (!z.array(z.string().uuid()).safeParse(addedApplications).success) throw forbidden;
+        const applicable = await tx.configuration.count({
+          where: {
+            tenantId, id: { in: addedApplications }, type: ConfigType.APPLICATION, active: true,
+            OR: [{ assignments: { none: {} } }, { assignments: { some: { OR: [{ pondId: pond.id }, { farmerId }] } } }],
+          },
+        });
+        if (applicable !== addedApplications.length) throw forbidden;
+      }
 
       let savedRecord;
       let action: AuditAction;

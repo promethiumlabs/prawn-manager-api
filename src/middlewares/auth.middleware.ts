@@ -7,6 +7,7 @@ import { prisma } from "../database/prisma.js";
  * checks token version against the database, and validates account & tenant active status.
  */
 export async function authenticate(req: Request, res: Response, next: NextFunction): Promise<void> {
+  res.set("Cache-Control", "private, no-store");
   const authHeader = req.headers.authorization;
   if (!authHeader || !authHeader.startsWith("Bearer ")) {
     res.status(401).json({

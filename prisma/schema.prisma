@@ -52,6 +52,8 @@ model Tenant {
   feedRecords        FeedRecord[]
   trayRecords        TrayRecord[]
   samplings          SamplingRecord[]
+  expenseCategories  ExpenseCategory[]
+  expenses           Expense[]
   audits             AuditLog[]                @relation("TargetTenantAudits")
 
   @@map("tenants")
@@ -394,3 +396,65 @@ model AuditLog {
   @@map("audit_logs")
 }
 
+
+enum ExpensePaymentMethod {
+  CASH
+  UPI
+  BANK_TRANSFER
+  CARD
+  CHEQUE
+  OTHER
+}
+
+enum ExpenseCategorySystemKey {
+  DIRECT_EXPENSES
+  INDIRECT_EXPENSES
+  CAPITAL_EXPENSES
+  FINANCIAL_EXPENSES
+  OTHER_EXPENSES
+}
+
+model ExpenseCategory {
+  id             String    @id @default(uuid()) @db.Uuid
+  tenantId       String    @map("tenant_id") @db.Uuid
+  name           String    @db.VarChar(128)
+  normalizedName String    @map("normalized_name") @db.VarChar(256)
+  systemKey      ExpenseCategorySystemKey? @map("system_key")
+  isActive       Boolean   @default(true) @map("is_active")
+  created        DateTime  @default(now()) @db.Timestamptz(6)
+  updated        DateTime  @updatedAt @db.Timestamptz(6)
+  tenant         Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  expenses       Expense[]
+
+  @@unique([tenantId, normalizedName])
+  @@unique([tenantId, systemKey])
+  @@unique([id, tenantId])
+  @@map("expense_categories")
+}
+
+model Expense {
+  id              String                @id @default(uuid()) @db.Uuid
+  tenantId        String                @map("tenant_id") @db.Uuid
+  categoryId      String                @map("category_id") @db.Uuid
+  title           String                @db.VarChar(128)
+  expenseDate     DateTime              @map("expense_date") @db.Date
+  amount          Decimal               @db.Decimal(14, 2)
+  paymentMethod   ExpensePaymentMethod? @map("payment_method")
+  paidTo          String?               @map("paid_to") @db.VarChar(128)
+  referenceNumber String?               @map("reference_number") @db.VarChar(128)
+  notes           String?               @db.VarChar(2000)
+  createdBy       String                @map("created_by") @db.Uuid
+  updatedBy       String                @map("updated_by") @db.Uuid
+  deletedBy       String?               @map("deleted_by") @db.Uuid
+  deletedAt       DateTime?             @map("deleted_at") @db.Timestamptz(6)
+  created         DateTime              @default(now()) @db.Timestamptz(6)
+  updated         DateTime              @updatedAt @db.Timestamptz(6)
+  tenant          Tenant                @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  category        ExpenseCategory       @relation(fields: [categoryId, tenantId], references: [id, tenantId], onDelete: Restrict)
+
+  @@index([tenantId, deletedAt, expenseDate, id])
+  @@index([tenantId, deletedAt, amount, expenseDate, id])
+  @@index([tenantId, categoryId, deletedAt, expenseDate])
+  @@index([tenantId, deletedAt, paymentMethod, expenseDate])
+  @@map("expenses")
+}

@@ -95,7 +95,7 @@ export class ConfigurationController {
       const tenantId = user.tenantId!;
       const id = req.params["id"] as string;
 
-      const result = await configurationService.listAssignments(id, tenantId);
+      const result = await configurationService.listAssignments(id, tenantId, user);
       res.status(200).json(result);
     } catch (err) {
       next(err);
